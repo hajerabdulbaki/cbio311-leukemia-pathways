@@ -58,12 +58,12 @@ Note on currency: MSigDB has continued to version KEGG-derived gene
 sets since v7.5.1 (the KEGG pathway database itself is also still
 actively maintained and updated). v7.5.1 is used here because it is
 the exact version redistributed in GSEApy's test fixtures, which was
-necessary given this sandbox's network restrictions (see below); it is
+necessary given the network restrictions of the environment used to prepare this project (see below); it is
 not claimed to be the current MSigDB release.
 
-## Why these files, given the sandbox's network restrictions
+## Why these files, given network restrictions while preparing the project
 
-The analysis environment used to build this project only permits
+The environment used to prepare this project only permitted
 outbound connections to package registries (PyPI, npm) and GitHub, not
 to NCBI GEO or the MSigDB download portal directly. Using data already
 packaged as open-source test fixtures on GitHub kept every input

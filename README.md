@@ -77,7 +77,9 @@ bash run.sh              # installs dependencies, runs tests, runs the full pipe
 bash run.sh --no-install
 ```
 
-Requires Python 3.10+ and the packages in `requirements.txt`. Runs in
+Requires Python 3.10+ and the packages in `requirements.txt` (version
+ranges; the exact versions used for the reported results, Python 3.13,
+are in `requirements-lock.txt`). Runs in
 under two minutes on a CPU-only laptop with 8 GB RAM — no GPU or paid
 cloud resources used, per the course's hardware constraints.
 
@@ -89,19 +91,21 @@ src/         original Python source (parsing, ranking, validation, enrichment, p
 tests/       automated unit tests (pytest) with small synthetic fixtures
 notebooks/   exploratory/walkthrough Jupyter notebook
 results/     generated tables and figures (reproducible from run.sh)
-docs/        proposal, report and slides (LaTeX + PDF); make_slide_figures.py rebuilds the slide figures from results/
+docs/        proposal, report and slides (PDF)
 ```
 
 ## 7. Contributions
 
-Individual project (suggested team size: 1). Hajer Abdulbaki designed
-the research question, implemented all code in `src/` and `tests/`,
-ran the pipeline, and wrote the proposal, report and slides.
+Individual project (suggested team size: 1), submitted by Hajer
+Abdulbaki. The project was developed with Claude (an AI assistant),
+which drafted the code, tests, proposal, report and slides at her
+request, including the choice of track, dataset and methods. The author
+is submitting the work and is responsible for it; see Section 8.
 
 ## 8. Academic integrity
 
 This project discloses the use of AI assistance (Claude) in drafting
-code, documentation and report text, per course policy (proposal
+the code, tests, documentation, report and slides, per course policy (proposal
 section 9). All generated results shown above and in `docs/` were
 produced by actually running the pipeline in this repository on the
 real dataset, not fabricated; outputs should be independently verified
