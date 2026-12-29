@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage[dvipsnames]{xcolor}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=NavyBlue, citecolor=black}
+\titlespacing*{\section}{0pt}{1.1em}{0.5em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
+\setlist[itemize]{topsep=2pt, itemsep=1pt}
+
+\title{\vspace{-1.5em}\textbf{Molecular and Pathway-Level Differences\\ Between ALL and AML}\\[0.3em]
+\large CBIO311 Capstone Project Proposal --- Track E: Processed Omics and Disease Pathways}
+\author{Hajer Abdulbaki \\ \small ID 241000988 \;\textbar\; Nile University \;\textbar\; Individual project \;\textbar\; Suggested duration: 7--8 weeks}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\section*{1. Overview and motivation}
+Acute lymphoblastic leukemia (ALL) and acute myeloid leukemia (AML) are both
+blood cancers, but they originate from different hematopoietic progenitor
+lineages --- lymphoid and myeloid, respectively --- and require different
+clinical management. Golub et al.\ (1999) showed that these two diseases are
+also clearly separable at the gene-expression level, and the same dataset
+later became the canonical worked example in the original Gene Set
+Enrichment Analysis (GSEA) paper (Subramanian et al., 2005). This project
+revisits that classic contrast with a focus on \emph{pathway-level}, rather
+than single-gene, differences: which curated biological pathways are
+coherently shifted between ALL and AML, and are they consistent with the
+known lymphoid-vs-myeloid biology of the two diseases?
+
+\section*{2. Scientific question and hypothesis}
+\textbf{Question.} Which genes and curated biological pathways most
+strongly distinguish ALL from AML at the transcriptional level in a
+published, processed expression dataset, and do the recovered pathways
+agree with established lymphoid/myeloid biology?
+
+\textbf{Hypothesis.} ALL samples will show enrichment of proliferation and
+B-lymphoid signaling programs (e.g.\ MYC/E2F targets, B-cell receptor
+signaling), while AML samples will show enrichment of myeloid/innate-immune
+and inflammatory programs, mirroring the differentiation state of each
+leukemia's cell of origin.
+
+\section*{3. Dataset and selection criteria}
+\textbf{Source.} Golub et al.\ (1999) bone-marrow microarray dataset
+(Affymetrix HG-U95Av2), 48 samples (24 ALL, 24 AML), already processed and
+probe-collapsed to 9{,}020 gene symbols. The same processed files are
+redistributed, unmodified, as open-source (MIT-licensed) test fixtures in
+the \texttt{gseapy} package repository, which in turn packages the Broad
+Institute's public GSEA/MSigDB example data for teaching and software
+testing. Full provenance, licensing and a note on why this specific
+redistribution was used (network constraints of the course sandbox) are
+documented in \texttt{data/README.md} of the project repository.
+
+\textbf{Why this dataset satisfies the track's constraints.} It is a
+curated, modest-sized, already-processed dataset (no raw sequencing reads,
+no whole-genome pipeline), runs entirely CPU-side on a standard 8\,GB
+laptop, and is real, published, peer-reviewed biological data rather than a
+synthetic or toy dataset.
+
+\textbf{Gene sets.} Pathway-level analysis uses two established, curated
+collections distributed by MSigDB: (i) KEGG pathways (C2:CP:KEGG, v7.5.1)
+and (ii) the 50 MSigDB Hallmark gene sets (v7.0).
+
+\section*{4. Methodology}
+\begin{enumerate}[leftmargin=1.3em]
+  \item \textbf{Parsing and quality control.} Original, dependency-free
+    Python parsers for the standard Broad \texttt{.gct}/\texttt{.cls}
+    formats (rather than relying on a library parser for the file format
+    itself), followed by a QC pass checking for missing values, duplicate
+    gene symbols, and value-range sanity.
+  \item \textbf{Gene ranking.} Two independently implemented ranking
+    statistics --- signal-to-noise ratio (the metric used by the original
+    GSEA tool) and Welch's t-statistic --- computed from scratch (not via a
+    statistics library call) and cross-checked against each other.
+  \item \textbf{Tool integration.} Pathway enrichment via GSEA prerank,
+    using the established \texttt{gseapy} package against the KEGG and
+    Hallmark gene sets described above. This established, previously
+    validated implementation is used deliberately in place of
+    re-implementing GSEA's permutation-based running-sum statistic, so
+    that original effort concentrates on the ranking metric, parsing, and
+    validation layers instead of restating already-solved numerical
+    machinery.
+  \item \textbf{Validation (at least two independent checks).}
+    \begin{itemize}
+      \item Concordance of the computed ranking with seven literature-established
+        ALL/AML marker genes (CD19, CD79A, TCL1A for ALL; MPO, ELANE, CD33,
+        ITGAM for AML) --- an external, dataset-independent reference.
+      \item A 1{,}000-iteration class-label permutation test of global
+        separation. The statistic is the mean absolute signal-to-noise
+        value of the top-100 genes; it is recomputed after each random
+        shuffle of the ALL/AML labels (re-ranking every time) to build a
+        null distribution, and the empirical $p$-value is
+        $(1+\#\{T_{\mathrm{perm}}\ge T_{\mathrm{obs}}\})/(1+B)$. This
+        checks that the signal reflects genuine class structure rather
+        than an artifact of the ranking statistic. (A 200-shuffle top-gene
+        overlap is kept only as a descriptive diagnostic.)
+    \end{itemize}
+  \item \textbf{Reproducibility.} A single entry script (\texttt{run.sh})
+    installs dependencies, runs the automated test suite, and regenerates
+    every table and figure from the raw input files, with pinned package
+    versions in \texttt{requirements.txt}.
+  \item \textbf{Interpretation.} Enriched pathways are related back to
+    published lymphoid/myeloid leukemia biology, and computational
+    enrichment results are explicitly reported as statistical
+    associations, not experimentally validated findings.
+\end{enumerate}
+
+\section*{5. Suggested timeline}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.1cm}p{12.5cm}@{}}
+\toprule
+\textbf{Weeks} & \textbf{Milestone} \\
+\midrule
+1--2 & Finalize research question, confirm dataset/track with instructor, set up GitHub repository and computational plan. \\
+3--4 & Implement data parsing, QC, and the ranking module; set up the reproducible environment. \\
+5--6 & Integrate GSEA/\texttt{gseapy}, implement validation checks, generate biological results and figures. \\
+7--8 & Reproducibility check end-to-end via \texttt{run.sh}, write report, prepare slides and live demonstration. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{6. Deliverables}
+GitHub repository (README, \texttt{src/}, \texttt{tests/}, \texttt{data/}
+with provenance notes, \texttt{run.sh}, \texttt{requirements.txt},
+license); this proposal; a 6--10 page research report; and slides with a
+live demonstration of the pipeline running end to end.
+
+\section*{References}
+\footnotesize
+Golub, T.R., Slonim, D.K., Tamayo, P., et al. (1999). Molecular
+Classification of Cancer: Class Discovery and Class Prediction by Gene
+Expression Monitoring. \textit{Science}, 286(5439), 531--537.\\
+Subramanian, A., Tamayo, P., Mootha, V.K., et al. (2005). Gene set
+enrichment analysis: A knowledge-based approach for interpreting
+genome-wide expression profiles. \textit{PNAS}, 102(43), 15545--15550.\\
+Liberzon, A., Birger, C., Thorvaldsdóttir, H., et al. (2015). The
+Molecular Signatures Database Hallmark Gene Set Collection. \textit{Cell
+Systems}, 1(6), 417--425.\\
+Kanehisa, M., Furumichi, M., Sato, Y., Matsuura, Y., \&
+Ishiguro-Watanabe, M. (2025). KEGG: biological systems database as a
+model of the real world. \textit{Nucleic Acids Research}, 53(D1),
+D672--D677.\\
+Wemyss, C., Jones, E., Stentz, R., \& Carding, S.R. (2024). Acute
+Myeloid Leukaemia and Acute Lymphoblastic Leukaemia Classification and
+Metabolic Characteristics for Informing and Advancing Treatment.
+\textit{Cancers}, 16(24), 4136.
+
+\end{document}

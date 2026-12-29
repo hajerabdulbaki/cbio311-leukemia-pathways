@@ -1,0 +1,5 @@
+#1.2
+2	4
+NAME	Description	s1	s1	s3	s4
+GENE_A	desc_a	10.0	12.0	2.0	3.0
+GENE_B	desc_b	1.0	2.0	10.0	11.0

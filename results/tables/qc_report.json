@@ -1,0 +1,17 @@
+{
+  "n_genes": 9020,
+  "n_samples": 48,
+  "class_counts": {
+    "ALL": 24,
+    "AML": 24
+  },
+  "n_missing_values": 0,
+  "n_duplicate_gene_symbols": 0,
+  "global_min": -10848.0,
+  "global_max": 49984.0,
+  "global_mean": 1465.7095399113082,
+  "per_sample_mean_range": [
+    1008.1044345898005,
+    1858.2284368070952
+  ]
+}

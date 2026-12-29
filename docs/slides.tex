@@ -1,0 +1,384 @@
+\documentclass[10pt,aspectratio=169,t]{beamer}
+
+% ---------- fonts ----------
+\usepackage{fontspec}
+\setsansfont{Fira Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{ragged2e}
+\usepackage{etoolbox}
+\AtBeginEnvironment{frame}{\RaggedRight}
+
+% ---------- palette (blue = ALL, red = AML; both pass the CVD check) ----------
+\definecolor{navy}{HTML}{1B3A5C}
+\definecolor{accentblue}{HTML}{0077BB}
+\definecolor{accentred}{HTML}{CC3311}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{cardbg}{HTML}{F3F6F9}
+\definecolor{amber}{HTML}{B45309}
+
+% ---------- base theme ----------
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=11mm,text margin right=11mm}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{itemize item}{fg=accentred}
+\setbeamercolor{itemize subitem}{fg=navy}
+\setbeamercolor{enumerate item}{fg=accentred}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\scriptsize$\blacksquare$}}
+\setbeamerfont{normal text}{size=\normalsize}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{3.5mm}%
+  {\Large\bfseries\color{navy}\insertframetitle}\par\vspace{1.2mm}%
+  \tikz\fill[accentred] (0,0) rectangle (13mm,0.9mm);\vspace{1mm}}
+
+\setbeamertemplate{footline}{%
+  \hspace{11mm}\color{muted}\footnotesize Hajer Abdulbaki \;\textbar\; Nile University \;\textbar\; CBIO311 Capstone, Track E%
+  \hfill\insertframenumber\hspace{11mm}\vspace{3mm}}
+
+% ---------- reusable components ----------
+\newtcolorbox{card}[1][navy]{enhanced, colback=cardbg, colframe=cardbg, boxrule=0pt, arc=2.5pt,
+  borderline west={3pt}{0pt}{#1}, left=8pt, right=6pt, top=4pt, bottom=4pt, halign=flush left}
+
+\newcommand{\tile}[3]{%
+  \begin{tcolorbox}[enhanced, colback=white, colframe=#3!35, boxrule=0.9pt, arc=4pt,
+    halign=center, valign=center, height=2.1cm, top=2pt, bottom=2pt, left=2pt, right=2pt]
+  {\fontsize{24}{26}\selectfont\bfseries\color{#3}#1}\\[2pt]{\footnotesize\color{muted}#2}
+  \end{tcolorbox}}
+
+\newcommand{\stile}[3]{%
+  \begin{tcolorbox}[enhanced, colback=white, colframe=#3!35, boxrule=0.9pt, arc=4pt,
+    halign=center, valign=center, height=1.45cm, top=1pt, bottom=1pt, left=2pt, right=2pt]
+  {\fontsize{18}{20}\selectfont\bfseries\color{#3}#1}\\[1pt]{\footnotesize\color{muted}#2}
+  \end{tcolorbox}}
+
+\newcommand{\chip}[2]{\tikz[baseline=(c.base)]\node[fill=#1,text=white,rounded corners=2pt,inner xsep=5pt,inner ysep=2.5pt,font=\small\bfseries] (c) {#2};}
+
+\newcommand{\gene}[1]{\texttt{#1}}
+
+\title{Molecular and Pathway-Level Differences Between ALL and AML}
+\author{Hajer Abdulbaki}
+
+\begin{document}
+
+% =============================================================== 1. Title
+{\setbeamertemplate{footline}{}
+\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[accentblue,opacity=0.85] ([xshift=-30mm,yshift=-11mm]current page.east) circle (22mm);
+    \fill[accentred,opacity=0.80] ([xshift=-14mm,yshift=-11mm]current page.east) circle (22mm);
+    \fill[white] (current page.south west) rectangle ++(\paperwidth,0.5mm);
+    \node[fill=white,rounded corners=3pt,inner sep=2.5mm,anchor=north east] at ([xshift=-9mm,yshift=-8mm]current page.north east) {\includegraphics[height=19mm]{assets/nile_logo.png}};
+  \end{tikzpicture}
+  \vspace{13mm}
+  {\color{white}
+  \begin{minipage}{0.58\paperwidth}\RaggedRight
+    {\color{accentred!60!white}\small\bfseries CBIO311 CAPSTONE \;\textbar\; TRACK E: PROCESSED OMICS AND DISEASE PATHWAYS}\\[5mm]
+    {\fontsize{21}{25}\selectfont\bfseries Molecular and \mbox{Pathway-Level}\\ Differences Between\\ ALL and AML\par}\vspace{6mm}
+    {\normalsize Gene-level ranking, validation and GSEA on the Golub et al.\ (1999) leukemia microarray dataset}\\[7mm]
+    {\bfseries Hajer Abdulbaki}\\[1mm]
+    {\small ID 241000988 \;\textbar\; Nile University \;\textbar\; Individual capstone project}
+  \end{minipage}}
+\end{frame}}
+
+% =============================================================== 2. Background
+\begin{frame}{Two leukemias from two different cell lineages}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{card}[accentblue]
+        {\large\bfseries\color{accentblue}ALL}\hfill{\small\color{muted}acute lymphoblastic leukemia}\\[2mm]
+        Arises from \textbf{lymphoid} progenitors (B- and T-lineage).
+        Highly proliferative blasts.
+      \end{card}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{card}[accentred]
+        {\large\bfseries\color{accentred}AML}\hfill{\small\color{muted}acute myeloid leukemia}\\[2mm]
+        Arises from \textbf{myeloid} progenitors, the precursors of
+        monocytes and granulocytes (innate-immune cells).
+      \end{card}
+    \end{column}
+  \end{columns}
+  \vspace{3mm}
+  \begin{tcolorbox}[enhanced, colback=navy, colframe=navy, arc=3pt, boxrule=0pt, left=10pt, right=10pt, top=6pt, bottom=6pt]
+    \color{white}\normalsize
+    {\bfseries Question.} Which genes \emph{and pathways} most strongly separate
+    ALL from AML, and do they agree with known lineage biology?
+  \end{tcolorbox}
+  \vspace{2mm}
+  {\footnotesize\color{muted} Golub et al.\ (1999) showed the split is visible in gene expression; the same dataset became
+  the worked example in the original GSEA paper (Subramanian et al., 2005).}
+\end{frame}
+
+% =============================================================== 3. Dataset
+\begin{frame}{A classic public benchmark, already processed}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.235\textwidth}\tile{48}{bone-marrow / blood samples}{navy}\end{column}
+    \begin{column}{0.235\textwidth}\tile{24 : 24}{ALL : AML, balanced}{accentblue}\end{column}
+    \begin{column}{0.235\textwidth}\tile{9,020}{unique gene symbols}{navy}\end{column}
+    \begin{column}{0.235\textwidth}\tile{173+50}{gene sets tested (KEGG, Hallmark)}{accentred}\end{column}
+  \end{columns}
+  \vspace{4mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{card}
+        \small\textbf{Data.} Affymetrix HG-U95Av2 microarray, processed values; zero missing
+        values, zero duplicate genes after probe collapsing. No raw sequencing, CPU-only.
+      \end{card}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{card}
+        \small\textbf{Provenance.} Redistributed as MIT-licensed test fixtures of \texttt{gseapy};
+        KEGG v7.5.1 (186 sets, 173 pass GSEA's size filter) and Hallmark v7.0.
+        Details in \texttt{data/README.md}.
+      \end{card}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================== 4. Pipeline
+\begin{frame}{Original code for the analysis, one established tool for GSEA}
+  \centering
+  \begin{tikzpicture}[
+      stp/.style={rounded corners=4pt, minimum width=24.4mm, minimum height=26mm, text width=22mm, align=center, inner sep=3pt},
+      orig/.style={stp, fill=navy, text=white},
+      est/.style={stp, fill=white, draw=accentred, line width=1.6pt, text=navy},
+      arr/.style={-{Stealth[length=2.6mm]}, line width=1.4pt, color=muted}]
+    \node[orig] (a) at (0,0) {{\large\bfseries 1}\\[1pt]\textbf{Parse \& QC}\\[3pt]{\scriptsize\ttfamily data\_loader.py}\\[3pt]{\scriptsize GCT/CLS parsers, strict checks}};
+    \node[orig] (b) at (28.4mm,0) {{\large\bfseries 2}\\[1pt]\textbf{Rank genes}\\[3pt]{\scriptsize\ttfamily ranking.py}\\[3pt]{\scriptsize signal-to-noise and Welch's $t$}};
+    \node[orig] (c) at (56.8mm,0) {{\large\bfseries 3}\\[1pt]\textbf{Validate}\\[3pt]{\scriptsize\ttfamily validate.py}\\[3pt]{\scriptsize markers + permutation test}};
+    \node[est]  (d) at (85.2mm,0) {{\large\bfseries 4}\\[1pt]\textbf{Enrich}\\[3pt]{\scriptsize\ttfamily enrichment.py}\\[3pt]{\scriptsize GSEA prerank via \texttt{gseapy}}};
+    \node[orig] (e) at (113.6mm,0) {{\large\bfseries 5}\\[1pt]\textbf{Report}\\[3pt]{\scriptsize\ttfamily pipeline.py}\\[3pt]{\scriptsize tables, figures, notebook}};
+    \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[arr] (\x.east) -- (\y.west);
+  \end{tikzpicture}
+
+  \vspace{3mm}
+  \begin{tikzpicture}
+    \fill[navy,rounded corners=1pt] (0,0) rectangle (4mm,3mm); \node[right,font=\small] at (5mm,1.5mm) {written for this project};
+    \draw[accentred,line width=1.4pt,rounded corners=1pt] (58mm,0) rectangle (62mm,3mm); \node[right,font=\small] at (63mm,1.5mm) {established, validated tool (not re-implemented)};
+  \end{tikzpicture}
+
+  \vspace{3mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}\stile{24}{automated unit tests}{accentblue}\end{column}
+    \begin{column}{0.31\textwidth}\stile{1}{command: \texttt{bash run.sh}}{navy}\end{column}
+    \begin{column}{0.31\textwidth}\stile{$\sim$30 s}{full pipeline, CPU only}{accentred}\end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================== 5. Ranking
+\begin{frame}{Ranking all 9,020 genes by signal-to-noise}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\textwidth]{slide_figs/ranked.png}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{card}[navy]
+        \footnotesize\textbf{Statistic.} $S=\dfrac{\mu_{\text{ALL}}-\mu_{\text{AML}}}{\sigma_{\text{ALL}}+\sigma_{\text{AML}}}$,
+        coded from scratch with a variance floor.
+      \end{card}
+      \vspace{0.5mm}
+      \begin{card}[accentblue]
+        \footnotesize\textbf{Top ALL:} B-lymphoid genes \gene{TCL1A}, \gene{DNTT}, \gene{CD79B}.\\
+        \textcolor{accentred}{\textbf{Top AML:}} myeloid effectors \gene{ANXA1}, \gene{CTSD}, \gene{TYROBP}.
+      \end{card}
+      \vspace{0.5mm}
+      \begin{card}[muted]
+        \footnotesize\textbf{Cross-check:} a separately coded Welch's $t$ ranking shares 74\% of the top 100 genes.
+      \end{card}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================== 6. Heatmap
+\begin{frame}{Top-ranked genes form a clear block pattern}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \includegraphics[height=54mm]{slide_figs/heatmap.png}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{card}[accentblue]
+        {\bfseries\color{accentblue}Higher in ALL}\\[0.5mm]
+        \small\gene{TCL1A}, \gene{DNTT}, \gene{CD24}, \gene{CD79B}, \gene{MME}, \gene{BLNK}:
+        early B-cell development and receptor genes.
+      \end{card}
+      \vspace{1.5mm}
+      \begin{card}[accentred]
+        {\bfseries\color{accentred}Higher in AML}\\[0.5mm]
+        \small\gene{ANXA1}, \gene{CTSD}, \gene{CFD}, \gene{TYROBP}:
+        myeloid and monocytic effector genes.
+      \end{card}
+      \vspace{2mm}
+      {\footnotesize\color{muted}These genes were chosen using the class labels, so the panel
+      illustrates the signature rather than proving it. Validation is next.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================== 7. Validation
+\begin{frame}{Two independent checks support the signature}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      {\bfseries\color{navy}1. Literature markers}\hfill{\chip{accentblue}{7 / 7 correct}}\\[1.5mm]
+      \centering\includegraphics[height=47mm]{slide_figs/markers.png}\\[0.5mm]
+      {\footnotesize\color{muted}Known markers fall on the expected side.}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      {\bfseries\color{navy}2. Label-permutation test}\hfill{\chip{accentred}{\textit{p} $<$ 0.001}}\\[1.5mm]
+      \centering\includegraphics[height=47mm]{slide_figs/perm.png}\\[0.5mm]
+      {\footnotesize\color{muted}1,000 shuffled labelings; none reaches the real value.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================== 8. KEGG
+\begin{frame}{KEGG: 7 of 173 pathways are significant}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\textwidth]{slide_figs/kegg.png}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{card}[accentblue]
+        \footnotesize\textbf{6 enriched in ALL} (FDR $<0.05$): spliceosome, proteasome,
+        mismatch and base-excision repair, primary immunodeficiency, antigen processing.
+      \end{card}
+      \vspace{0.5mm}
+      \begin{card}[accentred]
+        \footnotesize\textbf{1 enriched in AML:} ribosome, the strongest KEGG hit (NES $-2.74$).
+      \end{card}
+      \vspace{0.5mm}
+      \begin{card}[muted]
+        \footnotesize\textbf{Hatched = not significant:} B-cell receptor signaling
+        (NES 1.58, $q=0.12$) and DNA replication ($q=0.062$).
+      \end{card}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================== 9. Hallmark
+\begin{frame}{Hallmark: proliferation in ALL, inflammation in AML}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\textwidth]{slide_figs/hallmark.png}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{card}[navy]
+        \footnotesize All \textbf{15 of the top 15} sets pass FDR $<0.05$ (15 of 50 overall).
+      \end{card}
+      \vspace{0.5mm}
+      \begin{card}[accentblue]
+        \footnotesize\textbf{ALL:} E2F and MYC targets, G2M checkpoint, mitotic spindle.
+      \end{card}
+      \vspace{0.5mm}
+      \begin{card}[accentred]
+        \footnotesize\textbf{AML:} TNF$\alpha$ via NF-$\kappa$B (NES $-2.77$, strongest overall),
+        inflammatory response, IL6--JAK--STAT3, hypoxia, complement.
+      \end{card}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================== 10. Interpretation
+\begin{frame}{The results match known lineage biology}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{card}[accentblue]
+        {\large\bfseries\color{accentblue}ALL: lymphoid blasts}\\[1mm]
+        \small Strong, FDR-significant proliferation programs (MYC, E2F, G2M) fit
+        rapidly dividing immature lymphoid cells. The B-cell receptor signaling
+        trend is directional only.
+      \end{card}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{card}[accentred]
+        {\large\bfseries\color{accentred}AML: myeloid effectors}\\[1mm]
+        \small Inflammatory, TNF$\alpha$/NF-$\kappa$B and STAT3 programs fit
+        myeloid/monocytic innate-immune biology; top genes (\gene{TYROBP},
+        \gene{CTSD}, \gene{ANXA1}) are classic effectors.
+      \end{card}
+    \end{column}
+  \end{columns}
+  \vspace{3mm}
+  \begin{tcolorbox}[enhanced, colback=amber!8, colframe=amber!60, boxrule=0.8pt, arc=3pt, left=9pt, right=9pt, top=5pt, bottom=5pt, halign=flush left]
+    \small{\bfseries\color{amber}Caveat.} This file has no B- vs.\ T-ALL subtype labels. Top markers
+    (\gene{CD19}, \gene{CD79B}, \gene{BLNK}) point to a B-lineage-predominant ALL group,
+    but that is inferred from the data, not annotated.
+  \end{tcolorbox}
+\end{frame}
+
+% =============================================================== 11. Limitations
+\begin{frame}{Limitations}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{card}[muted]
+        \small\textbf{Older platform.} 1999 microarray; limited coverage (e.g.\ 4 of 80
+        hematopoietic-lineage genes present).
+      \end{card}
+      \vspace{2mm}
+      \begin{card}[muted]
+        \small\textbf{Association, not function.} Enrichment is statistical and not
+        experimentally validated.
+      \end{card}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{card}[muted]
+        \small\textbf{No genotype layer.} No mutation, fusion or cytogenetic subtype
+        information is included.
+      \end{card}
+      \vspace{2mm}
+      \begin{card}[muted]
+        \small\textbf{Reanalysis, not discovery.} A methods demonstration on a
+        classic benchmark, not a new clinical finding.
+      \end{card}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================== 12. Demo
+\begin{frame}{Live demonstration}
+  \vspace{2mm}
+  \begin{tikzpicture}[
+      n/.style={circle, fill=accentred, text=white, minimum size=8mm, font=\bfseries},
+      t/.style={font=\normalsize, anchor=west, text width=118mm}]
+    \node[n] at (0,-0*12.5mm) {1};
+    \node[t] at (7mm,-0*12.5mm) {\texttt{bash run.sh}\\[-0.5mm]{\small\color{muted}installs pinned deps, runs 24 tests, runs the full pipeline}};
+    \node[n] at (0,-1*12.5mm) {2};
+    \node[t] at (7mm,-1*12.5mm) {\texttt{results/tables/qc\_report.json}\\[-0.5mm]{\small\color{muted}input QC: counts, balance, value range}};
+    \node[n] at (0,-2*12.5mm) {3};
+    \node[t] at (7mm,-2*12.5mm) {\texttt{results/tables/validation\_report.json}\\[-0.5mm]{\small\color{muted}marker concordance and permutation test}};
+    \node[n] at (0,-3*12.5mm) {4};
+    \node[t] at (7mm,-3*12.5mm) {\texttt{results/figures/}\\[-0.5mm]{\small\color{muted}heatmap, KEGG and Hallmark charts}};
+    \node[n] at (0,-4*12.5mm) {5};
+    \node[t] at (7mm,-4*12.5mm) {\texttt{notebooks/analysis.ipynb}\\[-0.5mm]{\small\color{muted}step-by-step walkthrough with explanations}};
+  \end{tikzpicture}
+\end{frame}
+
+% =============================================================== 13. Close
+{\setbeamertemplate{footline}{}
+\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+  \vspace{3mm}
+  \color{white}
+  \begin{center}
+    {\fontsize{20}{24}\selectfont\bfseries A literature-validated\\ ALL vs.\ AML signature,\\ reproducible in one command.}\\[8mm]
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.3\textwidth}\centering{\fontsize{28}{30}\selectfont\bfseries 7 / 7}\\[1mm]{\small markers on the expected side}\end{column}
+      \begin{column}{0.3\textwidth}\centering{\fontsize{28}{30}\selectfont\bfseries \textit{p} $<$ 0.001}\\[1mm]{\small permutation test}\end{column}
+      \begin{column}{0.3\textwidth}\centering{\fontsize{28}{30}\selectfont\bfseries 15 / 15}\\[1mm]{\small top Hallmark sets significant}\end{column}
+    \end{columns}
+    \vspace{6mm}
+    {\Large Thank you}\\[4mm]
+    {\footnotesize\color{white!70!navy}AI assistance (Claude) was used for drafting code scaffolding and text; this is disclosed in the README and report.}
+  \end{center}
+\end{frame}}
+
+\end{document}

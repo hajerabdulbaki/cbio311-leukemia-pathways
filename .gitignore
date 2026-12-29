@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.DS_Store
+results/gsea_kegg/
+results/gsea_hallmark/
+results/gsea_kegg_nb/
+results/gsea_hallmark_nb/
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.nav
+docs/*.snm
+docs/*.toc

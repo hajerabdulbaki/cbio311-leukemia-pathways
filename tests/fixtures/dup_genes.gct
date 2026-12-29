@@ -1,0 +1,6 @@
+#1.2
+3	2
+NAME	Description	s1	s2
+DUP	low_copy	5.0	5.0
+DUP	high_copy	20.0	20.0
+OTHER	desc	1.0	1.0
